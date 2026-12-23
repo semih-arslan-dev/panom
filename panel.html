@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Panom</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#f1f6f5; --panel:#ffffff; --side:#e3efed; --text:#14302c; --muted:#5b726e; --faint:#98aca8;
+  --line:#d8e5e3; --hover:#eef6f5; --sel:#d5f5ef; --sel-line:#8fd8cb; --accent:#0d9488; --accent-2:#0f766e;
+  --accent-soft:#dff5f1; --danger:#c4320a; --danger-soft:#fff1ec; --warn:#a16207; --warn-soft:#fef6dc;
+  --shadow:0 1px 2px rgba(10,50,45,.06),0 4px 16px rgba(10,50,45,.07);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1f1d; --panel:#16302c; --side:#0c1a18; --text:#e6f4f1; --muted:#a3bdb8; --faint:#6f8a85;
+  --line:#25443f; --hover:#1c3a35; --sel:#1f4a43; --sel-line:#2f7a6e; --accent:#2dd4bf; --accent-2:#5eead4;
+  --accent-soft:#173f39; --danger:#ff8a6b; --danger-soft:#3a2420; --warn:#facc15; --warn-soft:#3a3214;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+a{color:var(--accent)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif;user-select:none}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+.side{background:var(--side);padding:18px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-weight:700;font-size:18px}
+.brand img{width:28px;height:28px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 12px;border-radius:9px;cursor:pointer;text-align:left;color:var(--muted)}
+.nav button:hover{background:var(--hover);color:var(--text)}
+.nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .n{margin-left:auto;font-size:12px;color:var(--faint);font-weight:400}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px;line-height:1.6}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11.5px;background:var(--panel);color:var(--text);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;cursor:pointer;border:0}
+.pill.off{background:var(--warn-soft);color:var(--warn)}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.page{display:none;flex:1;min-height:0;flex-direction:column}
+.page.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;padding:16px 22px 10px}
+.top h1{font-size:20px;margin:0 8px 0 0;font-weight:700}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px;max-width:520px}
+.search:focus-within{border-color:var(--accent)}
+.search input{flex:1;border:0;outline:0;background:none;padding:9px 0;font:inherit;color:var(--text);user-select:text}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent-2);color:#fff}
+.btn.dan:hover{border-color:var(--danger);color:var(--danger)}
+.btn.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}
+.chips{display:flex;gap:6px;padding:0 22px 10px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips .sp{flex:1}
+.fsel{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;color:var(--muted);width:auto;cursor:pointer}
+.fsel.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.tools{display:inline-flex}
+.banner{margin:0 22px 10px;padding:10px 14px;border-radius:10px;background:var(--accent-soft);display:flex;gap:12px;align-items:center;font-size:13.5px}
+.banner.warn{background:var(--warn-soft)}
+.banner b{color:var(--accent)}
+.split{flex:1;display:grid;grid-template-columns:minmax(380px,1fr) minmax(360px,44%);gap:14px;padding:0 22px 18px;min-height:0}
+.list{overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;min-height:0}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+.item:hover{border-color:var(--sel-line)}
+.item.sel{border-color:var(--accent);background:var(--sel)}
+.item .ic{width:54px;height:40px;flex:none;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:18px;overflow:hidden}
+.item .ic img{max-width:100%;max-height:100%;display:block}
+.item .tx{flex:1;min-width:0}
+.item .t1{white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px}
+.item .t2{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.item .pin{color:var(--accent);font-weight:700}
+.item .sens{color:var(--warn);font-weight:600}
+.more{text-align:center;padding:8px}
+.empty{color:var(--muted);text-align:center;padding:50px 20px;line-height:1.7}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;box-shadow:var(--shadow)}
+.detail .hd{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.detail .hd .meta{width:100%;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.detail .bd{flex:1;overflow:auto;padding:14px;min-height:0}
+.detail pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13.5px/1.55 "Segoe UI",system-ui;user-select:text}
+.detail .im{max-width:100%;border-radius:6px;border:1px solid var(--line);background:repeating-conic-gradient(#0001 0 25%,#0000 0 50%) 0 0/16px 16px}
+.tbl{border-collapse:collapse;font-size:12.5px;user-select:text}
+.tbl td{border:1px solid var(--line);padding:3px 8px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.tbl tr:first-child td{background:var(--bg);font-weight:600}
+.files div{padding:5px 0;border-bottom:1px solid var(--line);word-break:break-all;user-select:text}
+/* hazir metinler */
+.snipwrap{flex:1;display:grid;grid-template-columns:330px 1fr;gap:14px;padding:0 22px 18px;min-height:0}
+.snips{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+.cat{font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding:10px 6px 4px}
+.sn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer}
+.sn:hover{border-color:var(--sel-line)}
+.sn.sel{border-color:var(--accent);background:var(--sel)}
+.sn .a{display:flex;gap:8px;align-items:center}
+.sn .a b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trig{font:600 12px Consolas,monospace;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:6px}
+.sn .b{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.editor{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-height:0;box-shadow:var(--shadow);overflow:auto}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>label{flex:1 1 160px;min-width:0}
+label .l{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+label .h{display:block;font-size:12px;color:var(--faint);margin-top:3px;font-weight:400}
+input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--text);outline:0;user-select:text}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);background:var(--panel)}
+textarea{resize:vertical;min-height:200px;font:14px/1.5 "Segoe UI",system-ui}
+#s_trig{font-family:Consolas,monospace}
+.vars{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.vars button{border:1px dashed var(--sel-line);background:none;border-radius:6px;padding:2px 7px;cursor:pointer;font:12px Consolas,monospace;color:var(--accent)}
+.acts{display:flex;gap:8px;align-items:center}
+.acts .sp{flex:1}
+.err{color:var(--danger);font-size:13px}
+/* akilli eylemler */
+.smart{margin:0 0 14px;display:flex;flex-direction:column;gap:8px}
+.sm-row{border:1px solid var(--sel-line);background:var(--accent-soft);border-radius:10px;padding:8px 10px}
+.sm-row.bad{border-color:var(--danger);background:var(--danger-soft)}
+.sm-h{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px}
+.sm-h b{color:var(--accent)} .sm-row.bad .sm-h b{color:var(--danger)}
+.sm-h span{color:var(--muted);font-size:12.5px;word-break:break-all}
+.sm-a{display:flex;gap:6px;flex-wrap:wrap}
+.sm-a button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:3px 9px;font-size:12.5px;cursor:pointer}
+.sm-a button:hover{border-color:var(--accent);color:var(--accent)}
+/* toplu metin */
+.merge{flex:1;display:grid;grid-template-columns:minmax(360px,1fr) minmax(360px,1fr);gap:14px;padding:0 22px 18px;min-height:0}
+.mcol{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.mcard h3{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}
+.mcard h3 .n{background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+.mcard .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.mcard textarea{min-height:120px;font-family:Consolas,monospace;font-size:12.5px;white-space:pre;overflow:auto}
+#m_tpl{font-family:"Segoe UI",system-ui;font-size:14px;white-space:pre-wrap;min-height:150px}
+.colchips{display:flex;gap:6px;flex-wrap:wrap}
+.colchips button{border:1px dashed var(--sel-line);background:none;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12.5px;color:var(--accent)}
+.help{font-size:12px;color:var(--muted);line-height:1.6}
+.help code{background:var(--bg);padding:0 4px;border-radius:4px}
+.out{display:flex;flex-direction:column;gap:8px}
+.oitem{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative}
+.oitem pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 "Segoe UI",system-ui;user-select:text}
+.oitem .c{position:absolute;top:8px;right:8px}
+.oitem .k{font-size:11.5px;color:var(--faint);margin-bottom:4px}
+.warn{color:var(--warn);font-size:12.5px}
+/* gun basliklari, arama yorumu, kilavuz */
+.day{font-size:12px;font-weight:700;color:var(--muted);padding:8px 4px 2px;position:sticky;top:0;background:var(--bg);z-index:1}
+.interp{font-size:12.5px;color:var(--muted);padding:2px 4px}.interp b{color:var(--accent)}
+.guide{overflow:auto;padding:0 22px 24px}
+.guide .card p,.guide .card li{font-size:13.5px;line-height:1.6;margin:4px 0}.guide .card ul{margin:4px 0;padding-left:20px}
+.guide table{border-collapse:collapse;font-size:13.5px}.guide td{padding:5px 14px 5px 0;vertical-align:top}
+.guide code{background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:5px;font-size:12.5px}
+/* ayarlar */
+.settings{overflow:auto;padding:0 22px 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;max-width:820px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:15px}
+.card p.d{margin:0 0 12px;color:var(--muted);font-size:13px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0}
+.opt .t{flex:1}
+.opt .t b{font-weight:600;display:block}
+.opt .t span{font-size:12.5px;color:var(--muted)}
+.opt select,.opt input[type=number]{width:auto;min-width:200px}
+.sw{position:relative;width:42px;height:24px;flex:none;margin-top:2px}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.2s}
+.sw i:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px #0003}
+.sw input:checked+i{background:var(--accent)}
+.sw input:checked+i:before{transform:translateX(18px)}
+.radios{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.radios label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.radios small{color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;font-size:13.5px;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:2px solid var(--bg)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="/favicon.ico" alt="">Panom</div>
+    <div class="nav">
+      <button data-p="hist" class="on">📋 Pano geçmişi <span class="n" id="n_hist"></span></button>
+      <button data-p="snip">⚡ Hazır metinler <span class="n" id="n_snip"></span></button>
+      <button data-p="merge">🧩 Toplu metin</button>
+      <button data-p="set">⚙ Ayarlar</button>
+      <button data-p="guide">📖 Kılavuz</button>
+    </div>
+    <div class="foot">
+      <div><span class="kbd" id="hk">Ctrl+Shift+V</span> ile her yerden<br>geçmişi açın.</div>
+      <div style="margin-top:8px"><button class="pill" id="pause" title="Kopyalananları kaydetmeyi duraklat / sürdür">● Kaydediyor</button></div>
+      <div style="margin-top:10px;color:var(--faint)" id="stat"></div>
+      <div style="margin-top:6px;color:var(--faint)">Her şey bu bilgisayarda kalır.</div>
+    </div>
+  </aside>
+  <main>
+    <!-- PANO GECMISI -->
+    <section class="page on" id="p_hist">
+      <div class="top">
+        <h1>Pano geçmişi</h1>
+        <div class="search"><span>🔍</span><input id="q" placeholder="Kopyaladıklarınızda arayın — ekran görüntülerindeki yazılar dahil (örn. fatura, excel, iban)" autofocus></div>
+      </div>
+      <div id="banners"></div>
+      <div class="chips" id="modes">
+        <button class="chip on" data-m="all">Tümü</button>
+        <button class="chip" data-m="text">Metin</button>
+        <button class="chip" data-m="table">Tablo</button>
+        <button class="chip" data-m="image">Resim</button>
+        <button class="chip" data-m="files">Dosya</button>
+        <button class="chip" data-m="pinned">📌 Sabitlenenler</button>
+        <select id="f_date" class="fsel" title="Ne zaman kopyalandı?">
+          <option value="">🗓 Her zaman</option><option value="today">Bugün</option><option value="yday">Dün</option>
+          <option value="week">Bu hafta</option><option value="month">Bu ay</option><option value="m1">Geçen ay</option>
+          <option value="m3">Son 3 ay</option><option value="old">3 aydan eski</option></select>
+        <select id="f_app" class="fsel" title="Hangi programdan kopyalandı?"><option value="">💻 Tüm programlar</option></select>
+        <span class="sp"></span>
+        <button class="btn sm dan" id="clear">Sabitlenmemişleri temizle</button>
+      </div>
+      <div class="split">
+        <div class="list" id="list"></div>
+        <div class="detail" id="detail"><div class="empty">Bir öğe seçin.</div></div>
+      </div>
+    </section>
+
+    <!-- HAZIR METINLER -->
+    <section class="page" id="p_snip">
+      <div class="top">
+        <h1>Hazır metinler</h1>
+        <div class="search"><span>🔍</span><input id="sq" placeholder="Hazır metinlerde ara…"></div>
+        <button class="btn pri" id="s_new">+ Yeni</button>
+        <button class="btn" id="s_exp" title="Hazır metinleri dosyaya kaydet (iş arkadaşınızla paylaşmak için)">Dışa aktar</button>
+        <button class="btn" id="s_imp" title="Dışa aktarılmış dosyadan yükle">İçe aktar</button>
+        <input type="file" id="s_file" accept=".json" hidden>
+      </div>
+      <div class="banner" style="margin-top:2px"><span>⚡&nbsp; Herhangi bir programda <b>kısayolu yazın</b> (örn. <span class="trig">;imza</span>) — Panom onu siler ve yerine metni yazar. Ya da <span class="kbd hk2">Ctrl+Shift+V</span> → <span class="kbd">Tab</span> ile listeden seçin.</span></div>
+      <div class="snipwrap">
+        <div class="snips" id="snips"></div>
+        <div class="editor" id="editor">
+          <div class="row">
+            <label style="flex:0 1 190px"><span class="l">Kısayol</span><input type="text" id="s_trig" placeholder=";imza" maxlength="30"><span class="h">Boş bırakılabilir. <b>;</b> ile başlatmak önerilir.</span></label>
+            <label><span class="l">Ad</span><input type="text" id="s_name" placeholder="E-posta imzası"></label>
+            <label style="flex:0 1 170px"><span class="l">Kategori</span><input type="text" id="s_cat" placeholder="Genel" list="cats"><datalist id="cats"></datalist></label>
+          </div>
+          <label style="flex:1;display:flex;flex-direction:column"><span class="l">Metin</span><textarea id="s_body" style="flex:1" placeholder="Yazılacak metin…"></textarea></label>
+          <div class="vars">Değişken ekle:
+            <button data-v="{tarih}">{tarih}</button><button data-v="{saat}">{saat}</button><button data-v="{gün}">{gün}</button>
+            <button data-v="{ay}">{ay}</button><button data-v="{yıl}">{yıl}</button><button data-v="{pano}" title="Panodaki son metin">{pano}</button>
+            <button data-v="{sor:Müşteri adı}" title="Kullanırken sorulur ve yazdığınız gelir">{sor:…}</button>
+          </div>
+          <div class="acts">
+            <button class="btn pri" id="s_save">Kaydet</button>
+            <button class="btn" id="s_copy">Panoya kopyala</button>
+            <span class="err" id="s_err"></span>
+            <span class="sp"></span>
+            <button class="btn dan" id="s_del">Sil</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AYARLAR -->
+    <section class="page" id="p_merge">
+      <div class="top"><h1>Toplu metin</h1><span style="color:var(--muted);font-size:13.5px">Excel'den kopyaladığınız tablonun her satırı için şablondan ayrı bir metin üretir.</span></div>
+      <div class="merge">
+        <div class="mcol">
+          <div class="mcard">
+            <h3><span class="n">1</span> Tablo</h3>
+            <div class="row2"><select id="m_src" class="fsel" style="max-width:100%"><option value="">Kopyalanan tablolardan seçin…</option></select>
+              <label><input type="checkbox" id="m_head" checked> İlk satır başlık</label></div>
+            <textarea id="m_table" placeholder="…ya da Excel'den kopyaladığınız tabloyu buraya yapıştırın (Ctrl+V)"></textarea>
+            <div class="row2" id="m_info" style="color:var(--muted)"></div>
+          </div>
+          <div class="mcard">
+            <h3><span class="n">2</span> Şablon</h3>
+            <div class="row2"><select id="m_snip" class="fsel"><option value="">Hazır metinden başla…</option></select></div>
+            <div class="colchips" id="m_cols"></div>
+            <textarea id="m_tpl" placeholder="Sayın {Ad}, {Tutar|para} tutarındaki faturanızın vadesi {Vade} tarihindedir."></textarea>
+            <div class="help">Sütun adını süslü parantezle yazın: <code>{Ad}</code>. Biçimler: <code>{Tutar|para}</code> → 12.450,00 TL ·
+              <code>{Tutar|yazı}</code> → on iki bin… Türk Lirası · <code>{Ad|büyük}</code> · <code>{Ad|küçük}</code> · <code>{Ad|başlık}</code> · <code>{Ad|ilk}</code> (ilk kelime).
+              <code>{tarih}</code> ve <code>{saat}</code> de çalışır.</div>
+            <div class="warn" id="m_warn"></div>
+          </div>
+        </div>
+        <div class="mcol">
+          <div class="mcard" style="position:sticky;top:0;z-index:1">
+            <h3><span class="n">3</span> Sonuç <span id="m_count" style="color:var(--muted);font-weight:400;font-size:13px"></span></h3>
+            <div class="row2">
+              <button class="btn sm pri" id="m_all" title="Metinlerin hepsi, aralarında boş satırla">Tümünü kopyala</button>
+              <button class="btn sm" id="m_col" title="Excel'de tek sütuna yapıştırılır; her metin bir hücreye">Excel sütunu olarak</button>
+              <button class="btn sm" id="m_tab" title="Tablonuz + metinlerin yeni bir sütunda olduğu hali">Tabloya sütun ekle</button>
+            </div>
+          </div>
+          <div class="out" id="m_out"><div class="empty">Soldan bir tablo ve şablon seçin; her satır için metin burada görünecek.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="p_guide">
+      <div class="top"><h1>Kılavuz</h1></div>
+      <div class="guide">
+        <div class="card"><h3>Hızlı seçim penceresi</h3><p>Herhangi bir programda <span class="kbd hk2">Ctrl+Shift+V</span> ile açılır.</p>
+          <table><tr><td><span class="kbd">Enter</span></td><td>Seçileni yapıştırır</td></tr>
+          <tr><td><span class="kbd">Shift+Enter</span></td><td>Biçimsiz, düz metin yapıştırır</td></tr>
+          <tr><td><span class="kbd">Ctrl+1…9</span></td><td>Listedeki o sıradakini yapıştırır</td></tr>
+          <tr><td><span class="kbd">Alt+1…9</span></td><td>Akıllı eylem: tutarı yazıyla, IBAN'ı boşluksuz, tarihi +30 gün…</td></tr>
+          <tr><td><span class="kbd">Ctrl+T</span></td><td>Resmin içindeki yazıyı yapıştırır</td></tr>
+          <tr><td><span class="kbd">Tab</span></td><td>Geçmiş, Hazır metinler, Sabitlenenler, Resimler arasında geçer</td></tr>
+          <tr><td><span class="kbd">Ctrl+P</span> / <span class="kbd">Ctrl+Del</span></td><td>Sabitler / siler</td></tr></table></div>
+        <div class="card"><h3>Arama</h3><p>Konuşur gibi yazabilirsiniz; hem burada hem seçim penceresinde çalışır:</p>
+          <ul><li><code>geçen hafta excelden fatura</code></li><li><code>3 gün önce chrome</code></li><li><code>son 2 ay iban</code></li><li><code>kasım ayında teklif</code></li></ul>
+          <p>Türkçe karakter ve büyük/küçük harf fark etmez. Yazım hatası yaparsanız en yakın kelime aranır (<code>fautra</code> → fatura). Ekran görüntülerinin içindeki yazılar da aranır.</p></div>
+        <div class="card"><h3>Hazır metinler ve Toplu metin</h3><p>Kısayolu (ör. <code>;imza</code>) herhangi bir programda yazınca metin gelir. <code>{tarih}</code> gibi değişkenler dolar; <code>{sor:Müşteri adı}</code> kullanırken sorulur.</p>
+          <p><b>Toplu metin</b>, Excel'den kopyaladığınız tablonun her satırı için ayrı bir metin üretir.</p></div>
+        <div class="card"><h3>Gizlilik ve veriler</h3><ul><li>Hiçbir şey internete gönderilmez.</li>
+          <li>Şifre, kart numarası ve TC kimlik gibi kopyalar diske yazılmaz; 1 dakika sonra silinir.</li>
+          <li>Geçmişin son 3 günlük yedeği bu bilgisayarda tutulur. Tek tek sildiğiniz bir öğe yedekten en geç 3 gün içinde çıkar; “Sabitlenmemişleri temizle” yedekleri de hemen siler.</li>
+          <li>Bir kopya görünmüyorsa nedeni veri klasöründeki <code>olaylar.log</code> dosyasında yazar.</li></ul></div>
+      </div>
+    </section>
+
+    <section class="page" id="p_set">
+      <div class="top"><h1>Ayarlar</h1></div>
+      <div class="settings">
+        <div class="card">
+          <h3>Kısayollar</h3>
+          <div class="opt"><div class="t"><b>Geçmişi açma kısayolu</b><span id="hk_warn">Her programda bu tuşlarla hızlı seçim penceresi açılır.</span></div>
+            <select id="o_hotkey"></select></div>
+          <div class="opt"><div class="t"><b>Hazır metin kısayollarını genişlet</b><span>Örn. <span class="trig">;imza</span> yazınca imza metni gelir. Yönetici olarak çalışan programlarda çalışmaz.</span></div>
+            <label class="sw"><input type="checkbox" id="o_expand"><i></i></label></div>
+        </div>
+        <div class="card">
+          <h3>Hassas kopyalar</h3>
+          <p class="d">Şifre, kart numarası ya da TC kimlik numarası gibi görünen kopyalar. Şifre yöneticilerinden (KeePass, 1Password, Bitwarden…) gelen kopyalar zaten hiç kaydedilmez.</p>
+          <div class="radios">
+            <label><input type="radio" name="sens" value="1dk"><span><b>1 dakika sonra sil</b> <small>— yalnızca bellekte tutulur, diske hiç yazılmaz, listede gizli görünür (önerilen)</small></span></label>
+            <label><input type="radio" name="sens" value="hic"><span><b>Hiç kaydetme</b></span></label>
+            <label><input type="radio" name="sens" value="sakla"><span><b>Normal sakla</b> <small>— listede gizli (maskeli) görünür</small></span></label>
+          </div>
+          <div class="opt" style="margin-top:8px"><div class="t"><b>Algılananlar</b><span>Hangi türler hassas sayılsın?</span></div>
+            <div style="display:flex;gap:14px;font-size:13.5px">
+              <label><input type="checkbox" id="o_sens_pass"> Şifre</label>
+              <label><input type="checkbox" id="o_sens_card"> Kart no</label>
+              <label><input type="checkbox" id="o_sens_tc"> TC kimlik</label>
+            </div></div>
+          <div class="opt"><div class="t"><b>Kaydedilmeyecek programlar</b><span>Bu programlardan kopyalananlar hiç kaydedilmez (her satıra bir program, örn. <code>keepass.exe</code>).</span></div></div>
+          <textarea id="o_exclude" style="min-height:90px;font-family:Consolas,monospace;font-size:13px"></textarea>
+        </div>
+        <div class="card">
+          <h3>Saklama</h3>
+          <div class="opt"><div class="t"><b>En fazla öğe</b><span>Sabitlenenler sayılmaz ve hiç silinmez.</span></div>
+            <input type="number" id="o_max_items" min="50" max="100000" step="50"></div>
+          <div class="opt"><div class="t"><b>Şu kadar gün sonra sil</b><span>0 = süre sınırı yok</span></div>
+            <input type="number" id="o_max_days" min="0" max="3650"></div>
+          <div class="opt"><div class="t"><b>Resimleri kaydet</b><span>Ekran görüntüleri ve kopyalanan resimler.</span></div>
+            <label class="sw"><input type="checkbox" id="o_save_images"><i></i></label></div>
+          <div class="opt"><div class="t"><b>Kaydetmeyi duraklat</b><span>Açıkken kopyalananlar geçmişe eklenmez.</span></div>
+            <label class="sw"><input type="checkbox" id="o_paused"><i></i></label></div>
+        </div>
+        <div class="card">
+          <h3>Başlangıç</h3>
+          <div class="opt"><div class="t"><b>Windows açılışında başlat</b><span>Panom arka planda (saatin yanındaki simgede) çalışır.</span></div>
+            <label class="sw"><input type="checkbox" id="o_startup"><i></i></label></div>
+          <div class="opt"><div class="t"><b>Veri klasörü</b><span id="o_dir"></span></div>
+            <button class="btn sm" id="o_open">Klasörü aç</button></div>
+          <div class="opt"><div class="t"><b>Hazır metin yedeği</b><span id="o_bk">Hazır metinleriniz her gün otomatik yedeklenir (son 14 gün). Geri yüklemek için: Hazır metinler → İçe aktar → yedekler klasöründen dosyayı seçin.</span></div>
+            <span style="display:flex;gap:6px"><button class="btn sm" id="o_bknow">Şimdi yedekle</button><button class="btn sm" id="o_bkdir">Yedekler</button></span></div>
+          <div class="opt" id="o_inst"><div class="t"><b>Panom'u kaldır</b><span>Kısayolları ve programı bu bilgisayardan kaldırır. Windows Ayarlar → Uygulamalar'dan da kaldırabilirsiniz.</span></div>
+            <button class="btn sm dan" id="o_uninst">Kaldır…</button></div>
+        </div>
+        <p style="color:var(--faint);font-size:12.5px;max-width:820px">Panom <span id="o_ver"></span> · Hiçbir veri internete gönderilmez. Kapatmak için saatin yanındaki Panom simgesine sağ tıklayıp “Çıkış”ı seçin; bu pencereyi kapatmak Panom'u kapatmaz.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const T = "__TOKEN__";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p, d = {}) {
+  const r = await fetch("/api/" + p + "?t=" + T, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1800); }
+const ICON = {text: "≡", table: "▦", image: "▣", files: "📁"};
+const fmtB = n => n < 1048576 ? (n / 1024).toFixed(0) + " KB" : (n / 1048576).toFixed(1).replace(".", ",") + " MB";
+
+/* ---------- sayfalar */
+let page = "hist";
+$$(".nav button").forEach(b => b.onclick = () => show(b.dataset.p));
+function show(p) {
+  page = p;
+  $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  $$(".page").forEach(s => s.classList.toggle("on", s.id === "p_" + p));
+  if (p === "snip") loadSnips(); else if (p === "set") loadSettings(); else if (p === "merge") mergeInit(); else if (p === "hist") loadList();
+}
+
+/* ---------- durum */
+let st = {}, lastVer = 0, lastSnipVer = 0;
+async function poll() {
+  try {
+    st = await api("state");
+    $("#n_hist").textContent = st.count || "";
+    $("#n_snip").textContent = st.snippets || "";
+    $("#hk").textContent = st.hotkey; $$(".hk2").forEach(e => e.textContent = st.hotkey);
+    $("#stat").textContent = `${st.count} öğe · ${fmtB(st.bytes)}`;
+    const p = $("#pause"); p.textContent = st.paused ? "❚❚ Duraklatıldı" : "● Kaydediyor"; p.classList.toggle("off", !!st.paused);
+    banners();
+    if (page === "hist" && st.ver !== lastVer) { lastVer = st.ver; loadList(true); }
+    if (page === "snip" && st.snip_ver !== lastSnipVer) { lastSnipVer = st.snip_ver; }
+  } catch (e) {}
+}
+setInterval(poll, 1500);
+$("#pause").onclick = async () => { await api("settings", {set: {paused: !st.paused}}); poll(); };
+
+let setCache = null;
+async function banners() {
+  if (!setCache) setCache = await api("settings");
+  let h = "";
+  if (!st.hotkey_ok) h += `<div class="banner warn">⚠ <span><b>${esc(st.hotkey)}</b> kısayolu başka bir program tarafından kullanılıyor. <a href="#" onclick="show('set');return false">Ayarlardan</a> başka bir kısayol seçin.</span></div>`;
+  if (!setCache.startup && !setCache.startup_asked) h += `<div class="banner">💡 <span style="flex:1">Panom, Windows açılışında arka planda başlasın mı? Böylece kopyaladıklarınız hep kaydedilir.</span><button class="btn sm pri" onclick="askStart(true)">Evet, başlasın</button><button class="btn sm" onclick="askStart(false)">Hayır</button></div>`;
+  if ($("#banners").innerHTML !== h) $("#banners").innerHTML = h;
+}
+async function askStart(on) { setCache = await api("settings", {set: {startup: on, startup_asked: true}}); banners(); if (on) toast("Panom artık Windows ile birlikte başlayacak"); }
+
+/* ---------- gecmis */
+let mode = "all", rows = [], total = 0, selId = null, qT;
+$("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(() => loadList(), 120); };
+$$("#modes .chip").forEach(c => c.onclick = () => { mode = c.dataset.m; $$("#modes .chip").forEach(x => x.classList.toggle("on", x === c)); loadList(); });
+$("#clear").onclick = async () => {
+  if (!confirm("Sabitlenmemiş tüm pano geçmişi silinsin mi? (Sabitlenenler ve hazır metinler kalır.)")) return;
+  const r = await api("clear"); toast(r.deleted + " öğe silindi"); loadList();
+};
+function filt() {
+  const v = $("#f_date").value, now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), S = x => x / 1000;
+  const f = {app: $("#f_app").value || null};
+  if (v === "today") f.since = S(d0);
+  else if (v === "yday") { f.since = S(d0) - 86400; f.until = S(d0); }
+  else if (v === "week") f.since = S(d0) - ((d0.getDay() + 6) % 7) * 86400;
+  else if (v === "month") f.since = S(new Date(now.getFullYear(), now.getMonth(), 1));
+  else if (v === "m1") { f.since = S(new Date(now.getFullYear(), now.getMonth() - 1, 1)); f.until = S(new Date(now.getFullYear(), now.getMonth(), 1)); }
+  else if (v === "m3") f.since = S(now) - 92 * 86400;
+  else if (v === "old") f.until = S(now) - 92 * 86400;
+  $("#f_date").classList.toggle("on", !!v); $("#f_app").classList.toggle("on", !!f.app);
+  return f;
+}
+async function loadApps() {
+  const cur = $("#f_app").value, r = await api("apps");
+  $("#f_app").innerHTML = `<option value="">💻 Tüm programlar</option>` + r.rows.map(a => `<option value="${esc(a.src)}">${esc(a.name)} (${a.n})</option>`).join("");
+  $("#f_app").value = cur;
+}
+$("#f_date").onchange = $("#f_app").onchange = () => loadList();
+$("#f_app").onfocus = loadApps;
+async function loadList(keep) {
+  const lim = keep ? Math.max(60, rows.length) : 60;
+  const r = await api("items", {q: $("#q").value, mode, limit: lim, offset: 0, ...filt()});
+  rows = r.rows; total = r.total; interp = r;
+  renderList();
+  if (!keep || !rows.find(x => x.id === selId)) select(rows[0]?.id ?? null);
+}
+async function more() {
+  const r = await api("items", {q: $("#q").value, mode, limit: 60, offset: rows.filter(x => x.id > 0).length, ...filt()});
+  rows = rows.concat(r.rows.filter(x => x.id > 0)); renderList();
+}
+function titleOf(d) {
+  if (d.kind === "image") return d.name || "Resim";
+  if (d.kind === "files") return d.files.map(f => f.split("\\").filter(Boolean).pop()).join(", ");
+  return d.text.trim().slice(0, 400) || "(boş)";
+}
+let interp = {};
+function dayOf(ts) {
+  const d = new Date(ts * 1000), n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), k = Math.floor((d0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5 + .5);
+  if (k <= 0) return "Bugün"; if (k === 1) return "Dün";
+  if (k < 7) return d.toLocaleDateString("tr", {weekday: "long", day: "numeric", month: "long"});
+  if (d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth()) return "Bu ay, daha önce";
+  return d.toLocaleDateString("tr", {month: "long", year: "numeric"});
+}
+function renderList() {
+  const L = $("#list");
+  if (!rows.length) {
+    L.innerHTML = `<div class="empty">${$("#q").value ? "Sonuç yok." : mode === "pinned" ? "Sabitlenmiş öğe yok.<br>Sabitlenen öğeler hiç silinmez." : `Henüz bir şey kopyalanmadı.<br>Herhangi bir yerde <span class="kbd">Ctrl+C</span> yapın; burada görünecek.`}</div>`;
+    return;
+  }
+  let last = null;
+  const note = interp.fuzzy || interp.interp ? `<div class="interp">${interp.interp ? `Tarih: <b>${esc(interp.interp)}</b> ` : ""}${interp.fuzzy ? `Bunu aradım: <b>${esc(interp.fuzzy)}</b>` : ""}</div>` : "";
+  const day = d => { const g = dayOf(d.used); if (g === last) return ""; last = g; return `<div class="day">${g}</div>`; };
+  L.innerHTML = note + rows.map(d => day(d) + `<div class="item ${d.id === selId ? "sel" : ""}" data-id="${d.id}">
+    <div class="ic">${d.kind === "image" && d.thumb ? `<img src="/thumb?id=${d.id}&t=${T}" loading="lazy">` : d.sens ? "✱" : ICON[d.kind]}</div>
+    <div class="tx"><div class="t1">${esc(titleOf(d))}</div>
+    <div class="t2">${d.pinned ? '<span class="pin">📌 Sabit</span>' : ""}${d.sens ? `<span class="sens">✱ ${esc(d.sens)}${d.left != null ? " · " + d.left + " sn sonra silinecek" : ""}</span>` : ""}
+      <span>${esc(d.info)}</span>${d.app ? `<span>${esc(d.app)}</span>` : ""}<span>${esc(d.when)}</span>${d.cnt > 1 ? `<span>${d.cnt}×</span>` : ""}</div></div></div>`).join("")
+    + (rows.filter(x => x.id > 0).length < total - rows.filter(x => x.id < 0).length ? `<div class="more"><button class="btn sm" onclick="more()">Daha fazla göster (${total - rows.length} öğe daha)</button></div>` : "");
+  $$("#list .item").forEach(e => e.onclick = () => select(+e.dataset.id));
+}
+async function select(id) {
+  selId = id;
+  $$("#list .item").forEach(e => e.classList.toggle("sel", +e.dataset.id === id));
+  const D = $("#detail");
+  if (id == null) { D.innerHTML = `<div class="empty">Bir öğe seçin.</div>`; return; }
+  const d = await api("item", {id});
+  if (!d.id) { D.innerHTML = `<div class="empty">Bu öğe artık yok.</div>`; return; }
+  cur_text = d.kind === "text" || d.kind === "table" ? d.text : ""; cur_ocr = d.ocr || "";
+  let body;
+  if (d.kind === "image") body = `<img class="im" src="/img?id=${d.id}&t=${T}">` + (d.wtitle ? `<p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">Pencere: ${esc(d.wtitle)}</p>` : "")
+    + `<div style="margin-top:14px"><div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px">Resimdeki yazı</div>`
+    + (d.ocr ? `<pre style="background:var(--bg);padding:10px 12px;border-radius:8px;font-size:12.5px">${esc(d.ocr)}</pre>` : `<span style="font-size:12.5px;color:var(--faint)">${d.ocr === "" ? "Yazı bulunamadı ya da henüz okunuyor." : ""}</span>`) + `</div>`;
+  else if (d.kind === "files") body = `<div class="files">${d.files.map(f => `<div>${esc(f)}</div>`).join("")}</div>`;
+  else if (d.kind === "table") body = `<table class="tbl">${d.table.map(r => `<tr>${r.map(c => `<td title="${esc(c)}">${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  else body = `<pre>${esc(d.text)}</pre>${d.sens ? `<p style="color:var(--muted);font-size:13px;margin-top:14px">Hassas içerik gizlendi. “Kopyala” ile yine de kullanabilirsiniz.</p>` : ""}`;
+  D.innerHTML = `<div class="hd"><div class="meta">${[d.info, d.app && "Kaynak: " + d.app, d.when, d.cnt > 1 && d.cnt + " kez kopyalandı"].filter(Boolean).map(esc).join(" · ")}</div>
+    <button class="btn sm pri" onclick="copyItem(${d.id},false)">Kopyala</button>
+    ${d.kind !== "image" ? `<button class="btn sm" onclick="copyItem(${d.id},true)" title="Biçimlendirme olmadan">Düz metin kopyala</button>` : ""}
+    ${d.kind === "image" && d.ocr ? `<button class="btn sm" onclick="copyText(cur_ocr)" title="Resimdeki yazıyı metin olarak kopyala">Yazıyı kopyala</button>` : ""}
+    ${(d.kind === "text" || d.kind === "table" || (d.kind === "image" && d.ocr)) && !d.sens ? `<select class="fsel" onchange="transform(this)" title="Metni dönüştürüp kopyala">
+      <option value="">✎ Dönüştür ve kopyala…</option><option value="up">BÜYÜK HARF</option><option value="low">küçük harf</option>
+      <option value="title">Baş Harfler Büyük</option><option value="trim">Fazla boşlukları temizle</option>
+      <option value="join">Satırları birleştir (tek satır)</option><option value="uniq">Tekrar eden satırları sil</option>
+      <option value="sort">Satırları sırala (A→Z)</option><option value="sqlin">SQL listesi: ('a','b',…)</option>
+      <option value="comma">Virgülle ayır: a, b, …</option></select>` : ""}
+    ${d.id > 0 ? `<button class="btn sm" onclick="pin(${d.id},${!d.pinned})">${d.pinned ? "Sabitlemeyi kaldır" : "📌 Sabitle"}</button>` : ""}
+    ${(d.kind === "text" || d.kind === "table") && !d.sens ? `<button class="btn sm" onclick="toSnippet(${d.id})">⚡ Hazır metin yap</button>` : ""}
+    <span style="flex:1"></span><button class="btn sm dan" onclick="delItem(${d.id})">Sil</button></div>
+    <div class="bd">${smartHtml(d.smart)}${body}</div>`;
+}
+let cur_text = "", cur_ocr = "", cur_smart = [];
+function smartHtml(sm) {
+  cur_smart = sm || [];
+  if (!cur_smart.length) return "";
+  return `<div class="smart">` + cur_smart.map((x, i) => `<div class="sm-row ${x.ok ? "" : "bad"}"><div class="sm-h"><b>⚡ ${esc(x.title)}</b><span>${esc(x.info)}</span></div>
+    <div class="sm-a">${x.actions.map((a, j) => `<button onclick="smartDo(${i},${j})" title="${esc(a.copy || a.open)}">${a.open ? "↗ " : ""}${esc(a.label)}</button>`).join("")}</div></div>`).join("") + `</div>`;
+}
+async function smartDo(i, j) {
+  const a = cur_smart[i].actions[j];
+  if (a.open) { await api("open", {url: a.open}); toast("Açılıyor…"); }
+  else copyText(a.copy, "Panoya kopyalandı: " + a.copy.replace(/\s+/g, " ").slice(0, 70) + (a.copy.length > 70 ? "…" : ""));
+}
+async function copyText(t, msg) { await api("copy_text", {text: t}); toast(msg || "Panoya kopyalandı"); }
+function transform(sel) {
+  const op = sel.value; sel.value = ""; if (!op) return;
+  const src = cur_text || cur_ocr, L = src.split(/\r?\n/), nz = L.map(x => x.trim()).filter(Boolean);
+  const f = {
+    up: () => src.toLocaleUpperCase("tr"), low: () => src.toLocaleLowerCase("tr"),
+    title: () => src.toLocaleLowerCase("tr").replace(/(^|[\s\-\/(])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase("tr")),
+    trim: () => L.map(x => x.replace(/[ \t]+/g, " ").trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim(),
+    join: () => nz.join(" "), uniq: () => [...new Set(L)].join("\n"),
+    sort: () => [...L].sort((a, b) => a.localeCompare(b, "tr")).join("\n"),
+    sqlin: () => "(" + nz.map(x => "'" + x.replace(/'/g, "''") + "'").join(",") + ")",
+    comma: () => nz.join(", "),
+  }[op];
+  const out = f(); copyText(out, "Dönüştürüldü ve panoya kopyalandı: " + out.replace(/\s+/g, " ").slice(0, 60) + (out.length > 60 ? "…" : ""));
+}
+async function copyItem(id, plain) { await api("copy", {id, plain}); toast(plain ? "Düz metin olarak panoya kopyalandı" : "Panoya kopyalandı — istediğiniz yere Ctrl+V ile yapıştırın"); }
+async function pin(id, on) { await api("pin", {id, on}); toast(on ? "Sabitlendi — bu öğe hiç silinmez" : "Sabitleme kaldırıldı"); loadList(true); select(id); }
+async function delItem(id) { await api("delete", {id}); const i = rows.findIndex(x => x.id === id); rows.splice(i, 1); renderList(); select(rows[Math.min(i, rows.length - 1)]?.id ?? null); }
+async function toSnippet(id) {
+  const d = await api("item", {id});
+  show("snip");
+  edit({id: 0, trig: "", name: d.text.trim().split("\n")[0].slice(0, 40), cat: "", body: d.text});
+  $("#s_trig").focus();
+}
+document.addEventListener("keydown", e => {
+  if (page !== "hist" || e.target.tagName === "TEXTAREA") return;
+  const i = rows.findIndex(x => x.id === selId);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const n = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+    if (n) { select(n.id); document.querySelector(`.item[data-id="${n.id}"]`)?.scrollIntoView({block: "nearest"}); }
+  } else if (e.key === "Enter" && selId != null) copyItem(selId, e.shiftKey);
+  else if (e.key === "Delete" && selId != null && e.target.id !== "q") delItem(selId);
+});
+
+/* ---------- hazir metinler */
+let snips = [], cur = null;
+$("#sq").oninput = () => loadSnips();
+async function loadSnips() {
+  snips = (await api("snippets", {q: $("#sq").value})).rows;
+  const cats = [...new Set(snips.map(s => s.cat).filter(Boolean))];
+  $("#cats").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
+  let h = "", last = null;
+  for (const s of snips) {
+    if (s.cat !== last) { h += `<div class="cat">${esc(s.cat || "Kategorisiz")}</div>`; last = s.cat; }
+    h += `<div class="sn ${cur && cur.id === s.id ? "sel" : ""}" data-id="${s.id}"><div class="a"><b>${esc(s.name)}</b>${s.trig ? `<span class="trig">${esc(s.trig)}</span>` : ""}</div><div class="b">${esc(s.body.replace(/\s+/g, " ").slice(0, 120))}</div></div>`;
+  }
+  $("#snips").innerHTML = h || `<div class="empty">${$("#sq").value ? "Sonuç yok." : "Henüz hazır metin yok."}</div>`;
+  $$("#snips .sn").forEach(e => e.onclick = () => edit(snips.find(s => s.id === +e.dataset.id)));
+  if (!cur) edit(snips[0] || {id: 0, trig: "", name: "", cat: "", body: ""});
+}
+function edit(s) {
+  cur = s;
+  $("#s_trig").value = s.trig; $("#s_name").value = s.name; $("#s_cat").value = s.cat; $("#s_body").value = s.body;
+  $("#s_err").textContent = ""; $("#s_del").style.visibility = s.id ? "visible" : "hidden"; $("#s_copy").style.visibility = s.id ? "visible" : "hidden";
+  $$("#snips .sn").forEach(e => e.classList.toggle("sel", +e.dataset.id === s.id));
+}
+$("#s_new").onclick = () => { edit({id: 0, trig: ";", name: "", cat: "", body: ""}); $("#s_trig").focus(); };
+$$(".vars button").forEach(b => b.onclick = () => {
+  const t = $("#s_body"), a = t.selectionStart, z = t.selectionEnd;
+  t.value = t.value.slice(0, a) + b.dataset.v + t.value.slice(z); t.focus(); t.selectionStart = t.selectionEnd = a + b.dataset.v.length;
+});
+$("#s_save").onclick = async () => {
+  const d = {id: cur?.id || 0, trig: $("#s_trig").value.trim() === ";" ? "" : $("#s_trig").value, name: $("#s_name").value, cat: $("#s_cat").value, body: $("#s_body").value};
+  const r = await api("snippet_save", d);
+  if (r.error) { $("#s_err").textContent = r.error; return; }
+  toast("Kaydedildi" + (d.trig.trim() ? ` — artık “${d.trig.trim()}” yazınca bu metin gelir` : ""));
+  cur = {...d, id: r.id, trig: d.trig.trim(), name: d.name.trim() || d.trig.trim() || d.body.trim().split("\n")[0].slice(0, 40), cat: d.cat.trim()};
+  await loadSnips(); edit(snips.find(s => s.id === r.id) || cur);
+};
+$("#s_del").onclick = async () => {
+  if (!cur?.id || !confirm(`“${cur.name}” silinsin mi?`)) return;
+  await api("snippet_delete", {id: cur.id}); cur = null; toast("Silindi"); loadSnips();
+};
+$("#s_copy").onclick = async () => {
+  if (!cur?.id) return;
+  const answers = {};
+  for (const m of new Set([...cur.body.matchAll(/\{sor:([^{}]{1,40})\}/g)].map(x => x[1].trim()))) {
+    const v = prompt(m + ":"); if (v === null) return; answers[m] = v;
+  }
+  await api("snippet_copy", {id: cur.id, answers}); toast("Panoya kopyalandı");
+};
+document.addEventListener("keydown", e => { if (page === "snip" && e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); $("#s_save").click(); } });
+$("#s_exp").onclick = async () => {
+  const all = (await api("snippets", {q: ""})).rows.map(({trig, name, body, cat}) => ({trig, name, body, cat}));
+  const blob = new Blob([JSON.stringify({panom_hazir_metinler: 1, items: all}, null, 1)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Panom hazır metinler.json"; a.click();
+  toast(all.length + " hazır metin dışa aktarıldı");
+};
+$("#s_imp").onclick = () => $("#s_file").click();
+$("#s_file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    const r = await api("snippet_import", {items: Array.isArray(j) ? j : j.items});
+    toast(`${r.added} yeni eklendi, ${r.updated} güncellendi`); loadSnips();
+  } catch (x) { toast("Dosya okunamadı: " + x.message); }
+  e.target.value = "";
+};
+
+/* ---------- ayarlar */
+async function loadSettings() {
+  const s = setCache = await api("settings");
+  $("#o_hotkey").innerHTML = Object.entries(s.hotkeys).map(([k, v]) => `<option value="${k}" ${k === s.hotkey ? "selected" : ""}>${v}</option>`).join("");
+  $("#hk_warn").innerHTML = s.hotkey_ok ? "Her programda bu tuşlarla hızlı seçim penceresi açılır. Not: Ctrl+Shift+V bazı programlarda “düz metin yapıştır” kısayoludur; Panom'da Shift+Enter aynı işi görür."
+    : `<span style="color:var(--danger)">⚠ Bu kısayol başka bir program tarafından kullanılıyor; başka bir kısayol seçin.</span>`;
+  for (const k of ["expand", "sens_pass", "sens_card", "sens_tc", "save_images", "paused", "startup"]) $("#o_" + k).checked = !!s[k];
+  for (const k of ["max_items", "max_days"]) $("#o_" + k).value = s[k];
+  $$('input[name=sens]').forEach(r => r.checked = r.value === s.sens_mode);
+  $("#o_exclude").value = (s.exclude || []).join("\n");
+  $("#o_inst").style.display = s.installed ? "" : "none";
+  $("#o_dir").textContent = s.data_dir; $("#o_ver").textContent = s.version;
+}
+async function saveSet(ch) { setCache = await api("settings", {set: ch}); toast("Kaydedildi"); poll(); if (page === "set") loadSettings(); }
+$("#o_hotkey").onchange = e => saveSet({hotkey: e.target.value});
+for (const k of ["expand", "sens_pass", "sens_card", "sens_tc", "save_images", "paused", "startup"]) $("#o_" + k).onchange = e => saveSet({[k]: e.target.checked, ...(k === "startup" ? {startup_asked: true} : {})});
+for (const k of ["max_items", "max_days"]) $("#o_" + k).onchange = e => saveSet({[k]: +e.target.value});
+$$('input[name=sens]').forEach(r => r.onchange = () => saveSet({sens_mode: r.value}));
+$("#o_exclude").onchange = e => saveSet({exclude: e.target.value});
+$("#o_open").onclick = () => api("opendir");
+$("#o_bkdir").onclick = () => api("opendir", {which: "yedek"});
+$("#o_bknow").onclick = async () => { const r = await api("backup"); toast(r.name ? "Yedek alındı: " + r.name : "Yedeklenecek hazır metin yok"); };
+$("#o_uninst").onclick = async () => { const r = await api("uninstall"); if (r.error) toast(r.error); };
+
+/* ---------- toplu metin */
+let mres = null, mT, mItemText = null;
+async function mergeInit() {
+  const t = await api("items", {mode: "table", limit: 25});
+  $("#m_src").innerHTML = `<option value="">Kopyalanan tablolardan seçin…</option>` + t.rows.map(r => `<option value="${r.id}">${esc(r.info)} · ${esc(r.app || "")} · ${esc(r.when)} — ${esc(r.text.split("\n")[0].replace(/\t/g, " | ").slice(0, 50))}</option>`).join("");
+  const sn = await api("snippets", {q: ""});
+  $("#m_snip").innerHTML = `<option value="">Hazır metinden başla…</option>` + sn.rows.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("");
+  window._snips = sn.rows;
+  if (!$("#m_table").value && t.rows.length) { $("#m_src").value = t.rows[0].id; await loadTableItem(); }
+  mergeRun();
+}
+async function loadTableItem() {
+  const id = $("#m_src").value; if (!id) return;
+  const d = await api("item", {id: +id});
+  $("#m_table").value = d.text || ""; mergeRun();
+}
+$("#m_src").onchange = loadTableItem;
+$("#m_snip").onchange = () => { const s = (window._snips || []).find(x => x.id == $("#m_snip").value); if (s) { $("#m_tpl").value = s.body; mergeRun(); } $("#m_snip").value = ""; };
+$("#m_table").oninput = $("#m_tpl").oninput = () => { clearTimeout(mT); mT = setTimeout(mergeRun, 250); };
+$("#m_head").onchange = mergeRun;
+async function mergeRun() {
+  const table = $("#m_table").value, tpl = $("#m_tpl").value;
+  if (!table.trim()) { $("#m_info").textContent = ""; $("#m_cols").innerHTML = ""; return; }
+  const answers = {};
+  mres = await api("merge", {table, header: $("#m_head").checked, template: tpl, answers});
+  $("#m_info").textContent = `${mres.data.length} satır · ${mres.cols.length} sütun`;
+  $("#m_cols").innerHTML = `<span class="help">Eklemek için tıklayın:</span>` + mres.cols.map(c => `<button data-c="${esc(c)}">{${esc(c)}}</button>`).join("");
+  $$("#m_cols button").forEach(b => b.onclick = () => insertAt($("#m_tpl"), "{" + b.dataset.c + "}"));
+  $("#m_warn").textContent = mres.missing.length ? "Tabloda olmayan alan: " + mres.missing.map(x => "{" + x + "}").join(", ") + " (başlıkları kontrol edin)" : "";
+  $("#m_count").textContent = tpl.trim() ? `— ${mres.rows.length} metin` : "";
+  $("#m_out").innerHTML = !tpl.trim() ? `<div class="empty">Şimdi soldaki şablonu yazın ya da bir hazır metin seçin.<br>Sütun adlarına tıklayarak ekleyebilirsiniz.</div>`
+    : mres.rows.map((r, i) => `<div class="oitem"><div class="k">${i + 1}. satır · ${esc((mres.data[i] || []).slice(0, 3).join(" · "))}</div><pre>${esc(r)}</pre>
+      <button class="btn sm c" onclick="copyText(mres.rows[${i}], '${i + 1}. metin kopyalandı')">Kopyala</button></div>`).join("");
+}
+function insertAt(t, v) { const a = t.selectionStart, z = t.selectionEnd; t.value = t.value.slice(0, a) + v + t.value.slice(z); t.focus(); t.selectionStart = t.selectionEnd = a + v.length; mergeRun(); }
+const tsvCell = v => /[\t\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+$("#m_all").onclick = () => mres?.rows.length && copyText(mres.rows.join("\n\n"), mres.rows.length + " metin panoya kopyalandı");
+$("#m_col").onclick = () => mres?.rows.length && copyText(mres.rows.map(tsvCell).join("\r\n"), "Excel'de bir hücreye tıklayıp Ctrl+V yapın: her metin bir hücreye gelir");
+$("#m_tab").onclick = () => {
+  if (!mres?.rows.length) return;
+  const head = $("#m_head").checked ? [mres.cols.concat(["Metin"]).map(tsvCell).join("\t")] : [];
+  const body = mres.data.map((r, i) => r.concat(Array(Math.max(0, mres.cols.length - r.length)).fill("")).concat([mres.rows[i]]).map(tsvCell).join("\t"));
+  copyText(head.concat(body).join("\r\n"), "Tablo + metin sütunu kopyalandı; Excel'e Ctrl+V ile yapıştırın");
+};
+
+poll(); loadList();
+</script>
+</body>
+</html>
